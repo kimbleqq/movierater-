@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amy & Kimble 观影报告</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+body {
+    background: #f7f8fa;
+    padding: 20px;
+    max-width: 920px;
+    margin: 0 auto;
+    color: #333;
+}
+
+/* 主标题 */
+.main-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 10px 0 24px;
+    color: #222;
+    letter-spacing: 1px;
+}
+
+/* 卡片样式 */
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+.card-title {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 18px;
+    color: #444;
+}
+
+/* 轮盘 */
+.wheel-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.wheel-wrap {
+    position: relative;
+}
+.wheel {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 6px solid #222;
+    background: conic-gradient(
+        #ff9a9e 0% 1%,
+        #fad0c4 1% 2%,
+        #fecfef 2% 3%,
+        #d9f7ff 3% 4%,
+        #c7f9e4 4% 100%
+    );
+    transition: transform 1.4s ease-out;
+    position: relative;
+}
+.wheel::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: #ff3333;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.arrow {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 18px solid #ff3333;
+}
+.spin-btn {
+    padding: 12px 28px;
+    font-size: 17px;
+    background: #ff5e57;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: .2s;
+}
+.spin-btn:active {
+    transform: scale(0.96);
+}
+.result {
+    text-align: center;
+    font-size: 19px;
+    margin-top: 14px;
+    color: #d93025;
+    font-weight: 500;
+}
+
+/* 进度条 */
+.progress-box {
+    text-align: center;
+    font-size: 17px;
+    margin: 8px 0;
+}
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #f0f0f0;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+.progress-fill {
+    height: 100%;
+    background: #34c759;
+    width: 0%;
+    transition: .3s;
+}
+
+/* 评分区域 */
+.movie-name-bar {
+    text-align: center;
+    margin-bottom: 16px;
+}
+.movie-name-bar input {
+    width: 70%;
+    padding: 12px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 16px;
+    text-align: center;
+}
+.score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.score-grid input {
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+}
+.save-btn {
+    width: 100%;
+    padding: 13px;
+    background: #34c759;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* 排名表格 */
+.table-box {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+}
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+}
+th {
+    background: #f8f9fa;
+    font-weight: 500;
+}
+.del-btn {
+    background: #ff3b30;
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1 class="main-title">Amy & Kimble 的观影报告</h1>
+
+<!-- 随机轮盘 -->
+<div class="card">
+    <div class="card-title">豆瓣TOP100随机选片</div>
+    <div class="wheel-row">
+        <div class="wheel-wrap">
+            <div class="arrow"></div>
+            <div class="wheel" id="wheel"></div>
+        </div>
+        <button class="spin-btn" id="spinBtn">开始旋转</button>
+    </div>
+    <div class="result" id="result">等待旋转...</div>
+</div>
+
+<!-- 观影进度 -->
+<div class="card">
+    <div class="progress-box">
+        观影进度：<span id="countNum">0</span> / 200
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 评分表单 -->
+<div class="card">
+    <div class="card-title">电影评分</div>
+    <div class="movie-name-bar">
+        <input type="text" id="movieName" placeholder="请输入电影名称">
+    </div>
+    <div class="score-grid">
+        <input type="number" id="d1" placeholder="故事完整度 0-10" min="0" max="10">
+        <input type="number" id="d2" placeholder="叙事逻辑 0-10" min="0" max="10">
+        <input type="number" id="d3" placeholder="主题深度 0-10" min="0" max="10">
+        <input type="number" id="d4" placeholder="人物塑造 0-10" min="0" max="10">
+        <input type="number" id="d5" placeholder="演员演技 0-10" min="0" max="10">
+        <input type="number" id="d6" placeholder="拍摄手法 0-10" min="0" max="10">
+        <input type="number" id="d7" placeholder="画面美学 0-10" min="0" max="10">
+        <input type="number" id="d8" placeholder="配乐音效 0-10" min="0" max="10">
+        <input type="number" id="d9" placeholder="节奏流畅度 0-10" min="0" max="10">
+        <input type="number" id="d10" placeholder="情感共鸣 0-10" min="0" max="10">
+    </div>
+    <button class="save-btn" onclick="addMovie()">保存评分</button>
+</div>
+
+<!-- 评分排名 -->
+<div class="card">
+    <div class="card-title">评分排名</div>
+    <div class="table-box">
+        <table>
+            <tr>
+                <th>排名</th>
+                <th>电影名</th>
+                <th>综合得分</th>
+                <th>操作</th>
+            </tr>
+            <tbody id="rankTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// 豆瓣电影列表
+const movieList = `1.肖申克的救赎
+2.霸王别姬
+3.阿甘正传
+4.泰坦尼克号
+5.千与千寻
+6.辛德勒的名单
+7.星际穿越
+8.盗梦空间
+9.楚门的世界
+10.海上钢琴师
+11.机器人总动员
+12.三傻大闹宝莱坞
+13.忠犬八公的故事
+14.放牛班的春天
+15.大话西游
+16.龙猫
+17.教父
+18.乱世佳人
+19.天堂电影院
+20.当幸福来敲门
+21.搏击俱乐部
+22.无间道
+23.飞屋环游记
+24.触不可及
+25.怦然心动
+26.罗马假日
+27.低俗小说
+28.熔炉
+29.活着
+30.指环王1
+31.指环王2
+32.指环王3
+33.让子弹飞
+34.寻梦环游记
+35.幽灵公主
+36.天空之城
+37.风之谷
+38.红辣椒
+39.东京教父
+40.饮食男女
+41.断背山
+42.少年派的奇幻漂流
+43.蝙蝠侠黑暗骑士
+44.七宗罪
+45.沉默的羔羊
+46.美丽人生
+47.这个杀手不太冷
+48.十二怒汉
+49.控方证人
+50.教父2
+51.美国往事
+52.哈尔的移动城堡
+53.魔女宅急便
+54.萤火虫之墓
+55.菊次郎的夏天
+56.海街日记
+57.小偷家族
+58.无人知晓
+59.步履不停
+60.横道世之介
+61.情书
+62.四月物语
+63.燕尾蝶
+64.告白
+65.嫌疑人X的献身
+66.寄生虫
+67.燃烧
+68.雪国列车
+69.杀人回忆
+70.母亲
+71.绿洲
+72.八月照相馆
+73.老男孩
+74.亲切的金子
+75.我要复仇
+76.共同警备区
+77.高地战
+78.七武士
+79.罗生门
+80.用心棒
+81.乱
+82.切肤之爱
+83.幻夜
+84.模仿犯
+85.所罗门的伪证
+86.春香传
+87.醉画仙
+88.坏孩子的天空
+89.花火
+90.座头市
+91.梦旅人
+92.关于莉莉周的一切
+93.花与爱丽丝
+94.比海更深
+95.奇迹
+96.薄荷糖
+97.侧耳倾听
+98.回忆中的玛妮
+99.你的名字。
+100.天气之子`.split('\n').map(i=>i.trim()).filter(Boolean);
+
+// 轮盘旋转
+const wheel = document.getElementById('wheel');
+const spinBtn = document.getElementById('spinBtn');
+const result = document.getElementById('result');
+
+spinBtn.addEventListener('click', () => {
+    result.textContent = '旋转中…';
+    spinBtn.disabled = true;
+    const turn = 1200 + Math.random() * 700;
+    wheel.style.transform = `rotate(${turn}deg)`;
+    setTimeout(() => {
+        const idx = Math.floor((turn % 360) / 360 * movieList.length);
+        result.textContent = '✅ 推荐：' + movieList[idx];
+        spinBtn.disabled = false;
+    }, 1400);
+});
+
+// 排名与进度
+let data = [];
+const countNum = document.getElementById('countNum');
+const progressBar = document.getElementById('progressBar');
+const rankTable = document.getElementById('rankTable');
+
+function updateProgress() {
+    const c = data.length;
+    countNum.textContent = c;
+    const per = Math.min((c / 200) * 100, 100);
+    progressBar.style.width = per + '%';
+}
+
+function addMovie() {
+    const name = document.getElementById('movieName').value.trim();
+    if (!name) return alert('请输入电影名称');
+
+    let arr = [];
+    for (let i = 1; i <= 10; i++) {
+        const v = parseFloat(document.getElementById('d' + i).value);
+        if (isNaN(v) || v < 0 || v > 10) return alert('请输入0-10之间的分数');
+        arr.push(v);
+    }
+    const avg = (arr.reduce((a,b)=>a+b,0) / 10).toFixed(2);
+    data.push({ name, avg });
+    renderTable();
+    updateProgress();
+
+    // 清空
+    document.getElementById('movieName').value = '';
+    for (let i = 1; i <= 10; i++) document.getElementById('d' + i).value = '';
+}
+
+function renderTable() {
+    data.sort((a, b) => b.avg - a.avg);
+    rankTable.innerHTML = '';
+    data.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${i+1}</td>
+            <td>${item.name}</td>
+            <td>${item.avg}</td>
+            <td><button class="del-btn" onclick="del(${i})">删除</button></td>
+        `;
+        rankTable.appendChild(tr);
+    });
+}
+
+function del(index) {
+    data.splice(index, 1);
+    renderTable();
+    updateProgress();
+}
+</script>
+</body>
+</html>
